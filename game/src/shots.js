@@ -13,8 +13,10 @@ export const TROPHY = {
   position: 1, finish: 1000, gateNets: [8, 10, 8], gateRate: 10,
   pollenLeft: 45, pollenRate: 6, driftBoosts: 11, driftRate: 15, total: 1695,
 };
+// Finish clock continues the same run: 0:48.2 < 1:36.7 < 2:23.9 < 2:31.6.
+export const FINISH_TIME = 151.6;
 export const STANDINGS = [
-  { name: 'You · Pip', gap: '1:58.4' }, { name: 'Marigold Mae', gap: '+0.4s' },
+  { name: 'You · Pip', gap: '2:31.6' }, { name: 'Marigold Mae', gap: '+0.4s' },
   { name: 'Basil Bo', gap: '+1.2s' }, { name: 'Fernwick', gap: '+2.0s' },
   { name: 'Tansy Rue', gap: '+2.8s' }, { name: 'Clover Kit', gap: '+3.6s' },
   { name: 'Juniper Jo', gap: '+4.5s' },
@@ -32,7 +34,7 @@ function baseState(n) {
     corner: 'Orchid Arch', item: 'Pollen Bell', speedNote: `${s.baseSpeed} + ${s.width * 3} gate`,
     gateWidth: s.width, gateEq: gateEquation(s.width, s.rivalsInMist, s.bank),
     bank: s.bank - s.width * 4, minimapDots: dots, boxes: [
-      { ahead: 130, lateral: -0.62 }, { ahead: 300, lateral: 0.5 }, { ahead: 520, lateral: -0.2 }],
+      { ahead: 105, lateral: 0.9 }, { ahead: 95, lateral: -1.0 }, { ahead: 340, lateral: -0.25 }],
   };
 }
 export function shotState(n) {
@@ -69,7 +71,7 @@ export function drawShot(ctx, n) {
 }
 export function drawTrophy(ctx) {
   const state = {
-    mode: 'finish', distance: 9600, playerX: 0, curveSeed: 0.6, time: 118.4,
+    mode: 'finish', distance: 9600, playerX: 0, curveSeed: 0.6, time: FINISH_TIME,
     positionLabel: '1st', totalKarts: 12, lapLabel: 'FINISH 3/3', corner: 'Sunbeam Gate',
     finishAhead: 380, gateAhead: null, boxes: [],
     rivals: [rival(1, 150, -0.72, true), rival(2, 205, 0.7), rival(3, 270, 0.28)],

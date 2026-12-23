@@ -222,15 +222,30 @@ export function drawFinishArch(ctx, state, ahead) {
   ctx.restore();
 }
 export function drawItemBox(ctx, x, y, s, time) {
-  const bob = Math.sin(time * 3 + x) * 6 * s, w = 54 * s;
-  ctx.save(); ctx.translate(x, y + bob); ctx.rotate(Math.sin(time * 2 + x) * 0.12);
-  ctx.beginPath(); ctx.ellipse(10 * s, w * 0.85, w * 0.55, w * 0.16, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(46,64,38,0.3)'; ctx.fill();
+  // Big, glowing, unmistakable: a golden orchid crate hovering over the
+  // track, readable at racing distance (not a speck beside the rivals).
+  const bob = Math.sin(time * 3 + x) * 7 * s, w = 96 * s;
+  ctx.save(); ctx.translate(x, y + bob); ctx.rotate(Math.sin(time * 2 + x) * 0.1);
+  ctx.beginPath(); ctx.ellipse(12 * s, w * 0.82, w * 0.58, w * 0.17, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(38,54,32,0.42)'; ctx.fill();
+  const glow = ctx.createRadialGradient(0, 0, w * 0.2, 0, 0, w * 0.95);
+  glow.addColorStop(0, 'rgba(255,233,168,0.55)'); glow.addColorStop(1, 'rgba(255,233,168,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(0, 0, w * 0.95, 0, Math.PI * 2); ctx.fill();
   const g = ctx.createLinearGradient(-w / 2, -w / 2, w / 2, w / 2);
-  g.addColorStop(0, '#ffe9a8'); g.addColorStop(1, '#e9a13b');
-  ctx.beginPath(); ctx.roundRect(-w / 2, -w / 2, w, w, 10 * s);
-  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#8a5a13'; ctx.lineWidth = Math.max(1.5, 3 * s); ctx.stroke();
-  orchid(ctx, 0, 0, s * 0.85, '#e75480'); ctx.restore();
+  g.addColorStop(0, '#fff0b8'); g.addColorStop(0.55, '#f6c453'); g.addColorStop(1, '#e9a13b');
+  ctx.beginPath(); ctx.roundRect(-w / 2, -w / 2, w, w, 14 * s);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = '#8a5a13'; ctx.lineWidth = Math.max(2, 4.5 * s); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-w * 0.38, -w * 0.38, w * 0.76, w * 0.76, 10 * s);
+  ctx.strokeStyle = 'rgba(255,248,225,0.9)'; ctx.lineWidth = Math.max(1.6, 3.5 * s); ctx.stroke();
+  // corner studs + a large orchid emblem filling the crate face
+  for (const cx of [-1, 1]) for (const cy of [-1, 1]) {
+    ctx.beginPath(); ctx.arc(cx * w * 0.38, cy * w * 0.38, Math.max(2, 5 * s), 0, Math.PI * 2);
+    ctx.fillStyle = '#a63d40'; ctx.fill();
+  }
+  orchid(ctx, 0, 0, s * 1.55, '#e75480');
+  ctx.restore();
 }
 export function drawForegroundFerns(ctx, time) {
   // near layer: soft dark fronds in the lower corners, never over the HUD centre
@@ -259,7 +274,7 @@ export function drawWorld(ctx, state) {
   if (state.gateAhead != null) drawMistGate(ctx, state, state.gateAhead, state.gateWidth, state.gateLabel);
   for (const box of state.boxes ?? []) {
     const p = screenForAhead(box.ahead, box.lateral, state.playerX, state.curveSeed, state.distance);
-    if (box.ahead > 12 && box.ahead < 850) drawItemBox(ctx, p.x, p.y - 34 * p.scale, p.scale, state.time);
+    if (box.ahead > 12 && box.ahead < 850) drawItemBox(ctx, p.x, p.y - 56 * p.scale, p.scale, state.time);
   }
   // rivals far-to-near so nearer karts overlap correctly
   const sorted = [...(state.rivals ?? [])].sort((a, b) => b.ahead - a.ahead);

@@ -1,6 +1,7 @@
 // Audit: every headline number in the 4 shots adds up from its own frame's lines.
 import { contentCounts, gateEquation, TRACKS } from '../game/src/data.js';
-import { SHOT_NUMBERS, TROPHY, STANDINGS } from '../game/src/shots.js';
+import { SHOT_NUMBERS, TROPHY, STANDINGS, FINISH_TIME } from '../game/src/shots.js';
+import { formatTime } from '../game/src/track.js';
 
 let failures = 0;
 const check = (label, ok, detail) => {
@@ -31,6 +32,13 @@ check('trophy ledger', ledger === TROPHY.total && TROPHY.total === 1695,
   `${TROPHY.finish}+${nets.reduce((a, b) => a + b, 0) * 10}+${TROPHY.pollenLeft * 6}+${TROPHY.driftBoosts * 15}=${ledger}`);
 check('standings rows', STANDINGS.length >= 6 && STANDINGS[0].name.includes('You'),
   `${STANDINGS.length} rows, winner first`);
+const clocks = [...SHOT_NUMBERS.map((s) => s.time), FINISH_TIME];
+const clockLabels = clocks.map(formatTime);
+check('shot clock monotonic 1<2<3<4',
+  clocks.every((t, i, a) => i === 0 || t > a[i - 1])
+  && JSON.stringify(clockLabels) === JSON.stringify(['0:48.2', '1:36.7', '2:23.9', '2:31.6'])
+  && STANDINGS[0].gap === formatTime(FINISH_TIME),
+  `${clockLabels.join(' < ')}; standings winner ${STANDINGS[0].gap}`);
 check('pollen left matches shot3 bank', TROPHY.pollenLeft
   === gateEquation(SHOT_NUMBERS[2].width, SHOT_NUMBERS[2].rivalsInMist, SHOT_NUMBERS[2].bank).bankAfter,
   `45 = 61-16`);

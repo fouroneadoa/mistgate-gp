@@ -13,9 +13,47 @@ export function drawKart(ctx, x, y, s, driver, opts = {}) {
   const w = 190 * s, h = 128 * s;
   ctx.save(); ctx.translate(x, y);
   if (opts.lean) ctx.rotate(opts.lean);
-  // long shadow thrown down-right by the upper-left sun
-  ellipse(ctx, w * 0.22, h * 0.46, w * 0.62, h * 0.16, 'rgba(46,64,38,0.34)');
-  ellipse(ctx, w * 0.42, h * 0.52, w * 0.4, h * 0.1, 'rgba(46,64,38,0.2)');
+  // mist + speed streaks trailing toward the camera behind the player kart:
+  // long soft veils and bright slipstream lines, widest at the rear wheels.
+  if (opts.player) {
+    const sway = Math.sin((opts.time ?? 0) * 7) * w * 0.02;
+    // Fan out sideways-and-down past the rear wheels: the space directly
+    // below the kart is HUD, so the slipstream reads in the open road
+    // either side of the player instead of vanishing behind the panels.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const y0 = h * (0.02 + i * 0.17), y1 = h * (0.32 + i * 0.22);
+        const x0 = side * w * 0.36, x1 = side * w * (1.05 + i * 0.26) + sway;
+        const veil = ctx.createLinearGradient(x0, y0, x1, y1);
+        veil.addColorStop(0, `rgba(244,255,250,${0.4 - i * 0.07})`);
+        veil.addColorStop(1, 'rgba(244,255,250,0)');
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 - h * 0.07);
+        ctx.quadraticCurveTo(side * w * 0.85, (y0 + y1) / 2 - h * 0.08, x1, y1);
+        ctx.quadraticCurveTo(side * w * 0.8, (y0 + y1) / 2 + h * 0.1, x0, y0 + h * 0.09);
+        ctx.closePath(); ctx.fillStyle = veil; ctx.fill();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(255,252,235,0.85)';
+        ctx.lineWidth = Math.max(1.8, 5 * s);
+        wobbleLine(ctx, x0, y0 + h * 0.02, x1, y1, 3 * s);
+        ctx.strokeStyle = 'rgba(255,214,140,0.6)';
+        ctx.lineWidth = Math.max(1.2, 2.8 * s);
+        wobbleLine(ctx, x0, y0 + h * 0.1, side * w * (0.9 + i * 0.24) + sway,
+          y1 + h * 0.07, 3 * s);
+      }
+      // mist puffs kicked up behind each rear wheel
+      for (let i = 0; i < 4; i++) {
+        ellipse(ctx, side * w * (0.44 + i * 0.17), h * (0.44 + i * 0.09),
+          w * (0.09 + i * 0.035), h * (0.07 + i * 0.025),
+          `rgba(244,255,250,${0.5 - i * 0.1})`);
+      }
+    }
+  }
+  // long shadow thrown down-right by the upper-left sun: dark contact core
+  // directly under the kart plus a softer cast tail, on every kart.
+  ellipse(ctx, w * 0.1, h * 0.48, w * 0.58, h * 0.17, 'rgba(38,54,32,0.52)');
+  ellipse(ctx, w * 0.3, h * 0.54, w * 0.52, h * 0.13, 'rgba(38,54,32,0.36)');
+  ellipse(ctx, w * 0.52, h * 0.6, w * 0.38, h * 0.09, 'rgba(38,54,32,0.22)');
   // wheels with pale hubs
   for (const sx of [-1, 1]) {
     ellipse(ctx, sx * w * 0.42, h * 0.34, w * 0.13, h * 0.24, '#2b2622');
@@ -50,22 +88,50 @@ export function drawKart(ctx, x, y, s, driver, opts = {}) {
   wobbleLine(ctx, w * 0.14, -h * 0.34, w * 0.24, -h * 0.12, 2 * s);
   ctx.beginPath(); ctx.ellipse(0, -h * 0.1, w * 0.17, h * 0.09, 0, 0, Math.PI * 2);
   ctx.strokeStyle = '#43302a'; ctx.lineWidth = Math.max(1.6, 5 * s); ctx.stroke();
-  // coral scarf streaming behind (the human moment, always moving)
+  // Behind-kart POV: we see the BACK of every driver — hair, bun, nape and
+  // a scarf streaming toward the camera. No face, ever: the track runs
+  // away from us, so eyes/mouth would mean driving backwards.
   const flap = Math.sin((opts.time ?? 0) * 9 + x * 0.01) * h * 0.05;
-  ctx.beginPath(); ctx.moveTo(-w * 0.05, -h * 0.5);
-  ctx.quadraticCurveTo(-w * 0.28, -h * 0.52 + flap, -w * 0.42, -h * 0.34 + flap * 1.6);
-  ctx.quadraticCurveTo(-w * 0.26, -h * 0.3 + flap, -w * 0.04, -h * 0.4);
-  ctx.closePath(); ctx.fillStyle = opts.player ? '#ff6f61' : driver.trim; ctx.fill();
-  ctx.strokeStyle = 'rgba(255,248,225,0.75)'; ctx.lineWidth = Math.max(1, 3 * s);
-  wobbleLine(ctx, -w * 0.08, -h * 0.47 + flap * 0.4, -w * 0.4, -h * 0.43 + flap * 1.3, 2 * s);
-  // head + straw hat with a flower
-  ellipse(ctx, 0, -h * 0.58, w * 0.13, h * 0.17, '#c98a5e');
-  ellipse(ctx, -w * 0.04, -h * 0.56, w * 0.028, h * 0.035, '#33241d');
-  ellipse(ctx, w * 0.04, -h * 0.56, w * 0.028, h * 0.035, '#33241d');
-  ellipse(ctx, -w * 0.085, -h * 0.5, w * 0.035, h * 0.028, 'rgba(231,84,128,0.55)');
-  ellipse(ctx, w * 0.085, -h * 0.5, w * 0.035, h * 0.028, 'rgba(231,84,128,0.55)');
-  ctx.beginPath(); ctx.arc(0, -h * 0.52, w * 0.045, 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.strokeStyle = '#5d3423'; ctx.lineWidth = Math.max(1.2, 3 * s); ctx.stroke();
+  const scarf = opts.player ? '#ff6f61' : driver.trim;
+  // two scarf tails blown back over the shoulders, fluttering down-out
+  for (const side of [-1, 1]) {
+    const lift = flap * (side < 0 ? 1 : -0.7);
+    // slim ribbon, drooping back-down over the seat — not a wing
+    ctx.beginPath();
+    ctx.moveTo(side * w * 0.04, -h * 0.45);
+    ctx.quadraticCurveTo(side * w * 0.22, -h * 0.4 + lift,
+      side * w * 0.37, -h * 0.16 + lift * 1.8);
+    ctx.quadraticCurveTo(side * w * 0.26, -h * 0.13 + lift * 1.4,
+      side * w * 0.15, -h * 0.27 + lift);
+    ctx.quadraticCurveTo(side * w * 0.08, -h * 0.35, side * w * 0.02, -h * 0.36);
+    ctx.closePath(); ctx.fillStyle = scarf; ctx.fill();
+    ctx.strokeStyle = 'rgba(124,45,62,0.45)';
+    ctx.lineWidth = Math.max(1, 2 * s); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,248,225,0.8)';
+    ctx.lineWidth = Math.max(1, 2.4 * s);
+    wobbleLine(ctx, side * w * 0.06, -h * 0.41 + lift * 0.3,
+      side * w * 0.34, -h * 0.2 + lift * 1.6, 2 * s);
+  }
+  // nape + ears, then the hair mass covering the back of the head
+  const hair = ['#4a2c1a', '#2b2622', '#7a3b1e', '#8a5a2b', '#3d2b23',
+    '#6e4a2f', '#22201e', '#93502a'][(opts.number ?? 7) % 8];
+  ellipse(ctx, 0, -h * 0.44, w * 0.07, h * 0.07, '#c98a5e');
+  ellipse(ctx, -w * 0.122, -h * 0.56, w * 0.024, h * 0.04, '#c98a5e');
+  ellipse(ctx, w * 0.122, -h * 0.56, w * 0.024, h * 0.04, '#c98a5e');
+  ellipse(ctx, 0, -h * 0.59, w * 0.13, h * 0.165, hair);
+  // hair strands sweeping down to the bun (hand-drawn texture, no face)
+  ctx.strokeStyle = 'rgba(255,235,200,0.35)';
+  ctx.lineWidth = Math.max(1, 2.4 * s); ctx.lineCap = 'round';
+  for (const sx of [-0.08, -0.04, 0.04, 0.08]) {
+    wobbleLine(ctx, sx * w, -h * 0.72, sx * w * 0.45, -h * 0.52, 1.6 * s);
+  }
+  // bun at the back, below the hat brim: a darker knot of hair with two
+  // strand arcs — deliberately no coloured dot that could read as a mouth
+  ellipse(ctx, 0, -h * 0.49, w * 0.062, h * 0.062, shade(hair.startsWith('#') ? hair : '#4a2c1a'));
+  ctx.strokeStyle = 'rgba(255,235,200,0.45)';
+  ctx.lineWidth = Math.max(1, 2.2 * s); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(0, -h * 0.49, w * 0.04, h * 0.04, 0.4, 0.3, 2.4); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, -h * 0.49, w * 0.04, h * 0.04, 0.4, 3.4, 5.6); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(0, -h * 0.7, w * 0.27, h * 0.09, -0.05, 0, Math.PI * 2);
   ctx.fillStyle = '#eec25e'; ctx.fill(); ctx.strokeStyle = 'rgba(120,84,20,0.6)';
   ctx.lineWidth = Math.max(1, 2 * s); ctx.stroke();
